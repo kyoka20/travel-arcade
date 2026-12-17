@@ -15,7 +15,7 @@
       dmg: 18,
       frost: false,
       crit: 0.14,
-      sprite: ASSET_BASE + "hero_robin.png",
+      sprite: ASSET_BASE + "hero_robin.gif",
       shootSfx: "bow",
       arrowColor: "#fef08a",
       trailColor: "rgba(74, 222, 128, 0.55)",
@@ -32,7 +32,7 @@
       dmg: 17,
       frost: true,
       crit: 0.16,
-      sprite: ASSET_BASE + "hero_sylvia.png",
+      sprite: ASSET_BASE + "hero_sylvia.gif",
       shootSfx: "frost_bow",
       arrowColor: "#7dd3fc",
       trailColor: "rgba(56, 189, 248, 0.65)",
@@ -49,7 +49,7 @@
       dmg: 28,
       frost: false,
       crit: 0.35,
-      sprite: ASSET_BASE + "hero_kai.png",
+      sprite: ASSET_BASE + "hero_kai.gif",
       shootSfx: "crossbow",
       arrowColor: "#fb923c",
       trailColor: "rgba(251, 146, 60, 0.65)",
@@ -73,9 +73,9 @@
   ];
 
   const SPRITE_URLS = {
-    robin: ASSET_BASE + "hero_robin.png",
-    sylvia: ASSET_BASE + "hero_sylvia.png",
-    kai: ASSET_BASE + "hero_kai.png",
+    robin_sheet: ASSET_BASE + "hero_robin_sheet.png",
+    sylvia_sheet: ASSET_BASE + "hero_sylvia_sheet.png",
+    kai_sheet: ASSET_BASE + "hero_kai_sheet.png",
     slime: ASSET_BASE + "enemy_slime.png",
     archer: ASSET_BASE + "enemy_archer.png",
     mage: ASSET_BASE + "enemy_mage.png",
@@ -335,6 +335,9 @@
         aim: -Math.PI / 2,
         facing: 1,
         walk: 0,
+        animT: 0,
+        shootAnim: 0,
+        moving: false,
         recoil: 0,
         invuln: 0,
       };
@@ -438,6 +441,7 @@
     function fireVolley(angle) {
       playSfx(chosen.shootSfx, T, 0.62, 0.06);
       hero.recoil = 1;
+      hero.shootAnim = 0.28;
       const pushArrow = (ang, offset = 0) => {
         arrows.push({
           x: hero.x + Math.cos(ang) * (16 - offset),
@@ -491,6 +495,9 @@
       if (hero.recoil > 0) hero.recoil = Math.max(0, hero.recoil - dt * 9);
 
       const moving = joy.active && Math.hypot(joy.dx, joy.dy) > 0.14;
+      hero.moving = moving;
+      hero.animT += dt;
+      if (hero.shootAnim > 0) hero.shootAnim = Math.max(0, hero.shootAnim - dt);
       if (moving) {
         hero.x += joy.dx * hero.speed * dt;
         hero.y += joy.dy * hero.speed * dt;
@@ -785,21 +792,37 @@
         } else if (item.type === "hero") {
           const h = item.obj;
           const blink = h.invuln > 0 && Math.floor(h.invuln * 18) % 2 === 0;
-          const bob = Math.sin(h.walk) * 2.5;
-          const squash = h.recoil > 0 ? 1 - h.recoil * 0.12 : 1;
           ctx.fillStyle = "rgba(0,0,0,0.48)";
           ctx.beginPath();
-          ctx.ellipse(h.x, h.y + 20, 17, 6.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(h.x, h.y + 22, 16, 6, 0, 0, Math.PI * 2);
           ctx.fill();
-          drawSprite(IMG[chosen.id], h.x, h.y - 4, 62, h.facing, bob, blink, false, squash);
+          const sheet = IMG[chosen.id + "_sheet"];
+          let frame = 0;
+          if (h.shootAnim > 0) {
+            const p = 1 - h.shootAnim / 0.28;
+            frame = 8 + Math.min(3, Math.floor(p * 4));
+          } else if (h.moving) {
+            frame = 4 + (Math.floor(h.animT * 10) % 4);
+          } else {
+            frame = Math.floor(h.animT * 4.5) % 4;
+          }
+          ctx.save();
+          ctx.translate(h.x, h.y - 4);
+          ctx.scale(h.facing, 1);
+          ctx.imageSmoothingEnabled = false;
+          if (blink) ctx.globalAlpha = 0.55;
+          if (sheet && sheet.complete && sheet.naturalWidth > 0) {
+            ctx.drawImage(sheet, frame * 64, 0, 64, 64, -32, -32, 64, 64);
+          }
+          ctx.restore();
           // Hero HP bar
           ctx.fillStyle = "rgba(0,0,0,0.75)";
           ctx.beginPath();
-          ctx.roundRect(h.x - 23, h.y - 41, 46, 8, 4);
+          ctx.roundRect(h.x - 23, h.y - 42, 46, 8, 4);
           ctx.fill();
           ctx.fillStyle = h.hp > h.maxHp * 0.35 ? "#4ade80" : "#fb7185";
           ctx.beginPath();
-          ctx.roundRect(h.x - 22, h.y - 40, 44 * Math.max(0, h.hp / h.maxHp), 6, 3);
+          ctx.roundRect(h.x - 22, h.y - 41, 44 * Math.max(0, h.hp / h.maxHp), 6, 3);
           ctx.fill();
         }
       });

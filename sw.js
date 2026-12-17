@@ -1,13 +1,16 @@
-const CACHE = "travel-arcade-v3";
+const CACHE = "travel-arcade-v4";
 const ASSETS = [
   "./",
   "./index.html",
   "./arrow-quest.js",
   "./manifest.json",
   "./icon.svg",
-  "./assets/arrow_quest/hero_robin.png",
-  "./assets/arrow_quest/hero_sylvia.png",
-  "./assets/arrow_quest/hero_kai.png",
+  "./assets/arrow_quest/hero_robin.gif",
+  "./assets/arrow_quest/hero_sylvia.gif",
+  "./assets/arrow_quest/hero_kai.gif",
+  "./assets/arrow_quest/hero_robin_sheet.png",
+  "./assets/arrow_quest/hero_sylvia_sheet.png",
+  "./assets/arrow_quest/hero_kai_sheet.png",
   "./assets/arrow_quest/enemy_slime.png",
   "./assets/arrow_quest/enemy_archer.png",
   "./assets/arrow_quest/enemy_mage.png",
