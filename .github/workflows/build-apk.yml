@@ -1,0 +1,66 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Copy web assets into Android project
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp index.html icon.svg manifest.json android/app/src/main/assets/www/
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate release keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore android/app/release.keystore \
+            -alias travelarcade \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass travelarcade \
+            -keypass travelarcade \
+            -dname "CN=Travel Arcade, OU=Games, O=TravelArcade, L=ID, S=ID, C=ID"
+
+      - name: Build Signed Release APK
+        working-directory: android
+        env:
+          KEYSTORE_PATH: release.keystore
+          KEYSTORE_PASS: travelarcade
+          KEY_ALIAS: travelarcade
+          KEY_PASS: travelarcade
+        run: gradle assembleRelease --no-daemon
+
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk Travel-Arcade-27in1.apk
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 Travel-Arcade-27in1.apk --clobber
+          else
+            gh release create v1.0.0 Travel-Arcade-27in1.apk \
+              --title "Travel Arcade 27-in-1 (v1.0.0)" \
+              --notes "Offline Android APK — 27-in-1 pocket games."
+          fi
