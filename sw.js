@@ -1,4 +1,4 @@
-const CACHE = "travel-arcade-v6";
+const CACHE = "travel-arcade-v7";
 const ASSETS = [
   "./",
   "./index.html",
@@ -20,6 +20,7 @@ const ASSETS = [
   "./assets/arrow_quest/bg_crypt.jpg",
   "./assets/arrow_quest/bg_temple.jpg",
   "./assets/arrow_quest/audio/bgm_dungeon.mp3",
+  "./assets/arrow_quest/audio/bgm_boss.mp3",
   "./assets/arrow_quest/audio/sfx_bow.mp3",
   "./assets/arrow_quest/audio/sfx_frost_bow.mp3",
   "./assets/arrow_quest/audio/sfx_crossbow.mp3",

@@ -98,7 +98,13 @@
   let audioCtx = null;
   const sfxBuffers = {};
   let sfxLoaded = false;
-  let bgmEl = null;
+  const BGM_FILES = {
+    dungeon: AUDIO_BASE + "bgm_dungeon.mp3",
+    boss: AUDIO_BASE + "bgm_boss.mp3",
+  };
+  const bgmTracks = {};
+  let activeBgmKey = "dungeon";
+  let bgmRunning = false;
 
   function ensureAudioCtx() {
     if (!audioCtx) {
@@ -154,30 +160,59 @@
     }
   }
 
-  function startBgm(T) {
-    if (!bgmEl) {
-      bgmEl = new Audio(AUDIO_BASE + "bgm_dungeon.mp3");
-      bgmEl.loop = true;
-      bgmEl.volume = 0.34;
+  function getBgmEl(key) {
+    if (!bgmTracks[key]) {
+      const el = new Audio(BGM_FILES[key] || BGM_FILES.dungeon);
+      el.loop = true;
+      el.volume = key === "boss" ? 0.42 : 0.38;
+      el.preload = "auto";
+      bgmTracks[key] = el;
     }
-    if (T && T.isMuted()) {
-      bgmEl.pause();
+    return bgmTracks[key];
+  }
+
+  function setBgmTrack(key, T) {
+    const nextKey = BGM_FILES[key] ? key : "dungeon";
+    if (bgmRunning && activeBgmKey === nextKey) {
+      syncMute(T);
       return;
     }
-    bgmEl.play().catch(() => {});
+    Object.entries(bgmTracks).forEach(([k, el]) => {
+      if (k !== nextKey && el) {
+        el.pause();
+        if (k === "boss") el.currentTime = 0;
+      }
+    });
+    activeBgmKey = nextKey;
+    bgmRunning = true;
+    const active = getBgmEl(activeBgmKey);
+    if (T && T.isMuted()) {
+      active.pause();
+      return;
+    }
+    active.play().catch(() => {});
+  }
+
+  function startBgm(T) {
+    setBgmTrack("dungeon", T);
   }
 
   function stopBgm() {
-    if (bgmEl) {
-      bgmEl.pause();
-      bgmEl.currentTime = 0;
-    }
+    bgmRunning = false;
+    Object.values(bgmTracks).forEach((el) => {
+      if (el) {
+        el.pause();
+        el.currentTime = 0;
+      }
+    });
   }
 
   function syncMute(T) {
-    if (!bgmEl) return;
-    if (T && T.isMuted()) bgmEl.pause();
-    else bgmEl.play().catch(() => {});
+    if (!bgmRunning) return;
+    const active = bgmTracks[activeBgmKey];
+    if (!active) return;
+    if (T && T.isMuted()) active.pause();
+    else active.play().catch(() => {});
   }
 
   function fitCanvas(canvas) {
@@ -389,8 +424,10 @@
         });
         floaters.push({ text: `BOSS ROOM ${num}! 👑`, x: W / 2, y: H * 0.4, life: 1.6, color: "#facc15", big: true });
         playSfx("boss", T, 0.85, 0);
+        setBgmTrack("boss", T);
         shake = 10;
       } else {
+        setBgmTrack("dungeon", T);
         const count = Math.min(8, 2 + Math.floor(num * 0.85));
         const kinds = ["slime", "archer", "mage"];
         for (let i = 0; i < count; i++) {
