@@ -806,13 +806,35 @@
           } else {
             frame = Math.floor(h.animT * 4.5) % 4;
           }
+          // 8-direction row selection from hero.aim (5 canonical rows + horizontal flip)
+          const deg = (((h.aim || 0) * 180) / Math.PI + 360) % 360;
+          let dirRow = 1;
+          let flipX = 1;
+          if (deg >= 67.5 && deg < 112.5) {
+            dirRow = 0; flipX = 1; // Down (0°)
+          } else if (deg >= 22.5 && deg < 67.5) {
+            dirRow = 1; flipX = 1; // Diag-Down-Right (30°)
+          } else if (deg >= 112.5 && deg < 157.5) {
+            dirRow = 1; flipX = -1; // Diag-Down-Left (30° mirrored)
+          } else if (deg < 22.5 || deg >= 337.5) {
+            dirRow = 2; flipX = 1; // Right (90°)
+          } else if (deg >= 157.5 && deg < 202.5) {
+            dirRow = 2; flipX = -1; // Left (90° mirrored)
+          } else if (deg >= 292.5 && deg < 337.5) {
+            dirRow = 3; flipX = 1; // Diag-Up-Right (30°)
+          } else if (deg >= 202.5 && deg < 247.5) {
+            dirRow = 3; flipX = -1; // Diag-Up-Left (30° mirrored)
+          } else {
+            dirRow = 4; flipX = 1; // Up (180°)
+          }
           ctx.save();
           ctx.translate(h.x, h.y - 4);
-          ctx.scale(h.facing, 1);
+          ctx.scale(flipX, 1);
           ctx.imageSmoothingEnabled = false;
           if (blink) ctx.globalAlpha = 0.55;
           if (sheet && sheet.complete && sheet.naturalWidth > 0) {
-            ctx.drawImage(sheet, frame * 64, 0, 64, 64, -32, -32, 64, 64);
+            const srcRow = sheet.naturalHeight >= 320 ? dirRow : 0;
+            ctx.drawImage(sheet, frame * 64, srcRow * 64, 64, 64, -32, -32, 64, 64);
           }
           ctx.restore();
           // Hero HP bar
