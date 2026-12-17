@@ -1,5 +1,33 @@
-const CACHE = "travel-arcade-v2";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE = "travel-arcade-v3";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./arrow-quest.js",
+  "./manifest.json",
+  "./icon.svg",
+  "./assets/arrow_quest/hero_robin.png",
+  "./assets/arrow_quest/hero_sylvia.png",
+  "./assets/arrow_quest/hero_kai.png",
+  "./assets/arrow_quest/enemy_slime.png",
+  "./assets/arrow_quest/enemy_archer.png",
+  "./assets/arrow_quest/enemy_mage.png",
+  "./assets/arrow_quest/enemy_boss.png",
+  "./assets/arrow_quest/prop_pillar.png",
+  "./assets/arrow_quest/bg_emerald.jpg",
+  "./assets/arrow_quest/bg_crypt.jpg",
+  "./assets/arrow_quest/bg_temple.jpg",
+  "./assets/arrow_quest/audio/bgm_dungeon.mp3",
+  "./assets/arrow_quest/audio/sfx_bow.mp3",
+  "./assets/arrow_quest/audio/sfx_frost_bow.mp3",
+  "./assets/arrow_quest/audio/sfx_crossbow.mp3",
+  "./assets/arrow_quest/audio/sfx_hit.mp3",
+  "./assets/arrow_quest/audio/sfx_crit.mp3",
+  "./assets/arrow_quest/audio/sfx_enemy_die.mp3",
+  "./assets/arrow_quest/audio/sfx_hurt.mp3",
+  "./assets/arrow_quest/audio/sfx_skill.mp3",
+  "./assets/arrow_quest/audio/sfx_clear.mp3",
+  "./assets/arrow_quest/audio/sfx_boss.mp3"
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
